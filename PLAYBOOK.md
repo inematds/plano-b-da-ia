@@ -34,8 +34,8 @@ plano-b-da-ia/
 <seu disco>/
 └── planob-AAAA-MM-DD_HHMMSS/
     ├── MANIFESTO.json   a impressão digital (SHA-256) de cada arquivo
-    ├── claude/          sessoes, skills, instrucoes, config
-    └── codex/           sessoes, skills, instrucoes, config
+    ├── claude/          sessoes, skills, instrucoes
+    └── codex/           sessoes, skills, instrucoes
 ```
 
 ## 4. Passos
@@ -96,7 +96,7 @@ Saída esperada: `6 de 6 conferências passaram`.
 Crie planob.py, um arquivo só, Python 3.9+, só biblioteca padrão, sem internet e sem apagar nada.
 Comandos: raio-x (conta sessões, skills e instruções do Claude Code e do Codex e avisa quais sessões
 passam do prazo cleanupPeriodDays, padrão 30 dias), guardar (cópia com data, MANIFESTO.json com SHA-256,
-sem arquivos de login, ajustes com chaves mascaradas, para antes se não couber no disco), conferir,
+sem arquivos de login nem de ajustes, para antes se não couber no disco), conferir,
 ler (sessões .jsonl das duas IAs viram Markdown, com chaves ocultas), passar (PASSAGEM.md da última
 conversa da pasta) e ensaio (diz o que a cópia devolve). Escreva testes para cada regra, inclusive
 "não leva login" e "não muda nada do usuário". Antes, leia uma sessão real de cada IA para ver o formato.

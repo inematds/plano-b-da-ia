@@ -67,66 +67,24 @@ class Testes(Base):
             self.assertNotIn(n, nomes)
         self.assertTrue({"SKILL.md", "CLAUDE.md", "s1.jsonl", "r.jsonl", "tokenizar.md"} <= nomes)
 
+    def test_ajustes_ficam_fora(self):
+        (self.h / ".claude/settings.json").write_text('{"env": {"A": "valor-ficticio"}}')
+        (self.h / ".codex/config.toml").write_text('password = """abc{\nvalor-ficticio\n"""')
+        c = self.copia(); self.assertFalse([p for p in c.rglob("*") if p.is_file() and "valor-ficticio" in p.read_text()])
+
     def test_copia_so_o_dono_abre(self):
         self.assertEqual(self.copia().stat().st_mode & 0o077, 0)
 
     def test_guardar_recusa_destino_dentro_da_ferramenta(self):
         self.assertEqual(self.roda("guardar", self.h / ".claude/bk")[0], 2)
 
-    def test_ajustes_vao_sem_chave(self):
-        (self.h / ".codex/config.toml").write_text(f'model = "x"\nMINHA_API_KEY = "{FALSA}"\nBOT_TOKEN = "abcdefgh1234"')
-        t = (self.copia() / "codex/config/config.toml").read_text()
-        self.assertIn('model = "x"', t); self.assertNotIn(FALSA, t); self.assertNotIn("abcdefgh1234", t)
-
-    def test_chave_dentro_de_json(self):
-        (self.h / ".claude/settings.json").write_text(json.dumps({"model": "x", "env": {"QUALQUER": "valor-ficticio-1"},
-            "mcp": {"h": {"headers": {"X-Id": "valor-ficticio-2"}, "apiKey": "valor-ficticio-3"}}}))
-        t = (self.copia() / "claude/config/settings.json").read_text()
-        self.assertIn('"model": "x"', t); self.assertNotIn("valor-ficticio", t)
-        self.assertNotIn("valor-ficticio-4", planob.mascara('{"env":{"API_KEY":"valor-ficticio-4"}}'))
-
-    def test_toml_por_campo(self):
-        (self.h / ".codex/config.toml").write_text('''model = "x"
-api_key = "abc12"
-password = "minha senha longa"
-segredo_token = """
-linha1
-"""
-lista_keys = [
- "zzz1",
-]
-[mcp_servers.a]
-command = "npx"
-env = { QUALQUER = "yyy2" }
-[mcp_servers.b.env]
-OUTRA = "www3"
-[projects."/loja"]
-trust_level = "trusted"
-[outros]
-provider = { api_key = "abc13", password = "outra senha longa" }
-lista = [
-  { nome = "a", token = "vvv4" },
-]
-''')
-        try:
-            import tomllib
-            tomllib.loads((self.h / ".codex/config.toml").read_text())   # o exemplo é TOML válido
-        except ImportError:
-            pass
-        t = (self.copia() / "codex/config/config.toml").read_text()
-        for x in ("abc12", "minha senha", "linha1", "zzz1", "yyy2", "www3", "abc13", "outra senha", "vvv4"):
-            self.assertNotIn(x, t)
-        for x in ('model = "x"', 'command = "npx"', 'trust_level = "trusted"'):
-            self.assertIn(x, t)
-
     def test_raiz_que_e_atalho_e_seguida_com_aviso(self):
-        f = Path(self.t.name) / "outra-conta"; f.mkdir(); (f / "x.json").write_text('{"env": {"A": "valor-ficticio"}}')
+        f = Path(self.t.name) / "outra-conta"; f.mkdir(); (f / "CLAUDE.md").write_text("regra")
         k = f / "orca"; k.mkdir(); (k / "SKILL.md").write_text("oi")
-        (self.h / ".claude/settings.json").symlink_to(f / "x.json"); (self.h / ".codex/skills").symlink_to(f)
+        (self.h / ".codex/skills").symlink_to(f)
         r, o = self.roda("guardar", Path(self.t.name) / "d", "--simular")
         self.assertIn("SERÃO copiados do destino", o); self.assertIn("outra-conta", o)
         c = self.copia(); self.assertTrue((c / "codex/skills/orca/SKILL.md").is_file())
-        self.assertNotIn("valor-ficticio", (c / "claude/config/settings.json").read_text())
 
     def test_atalho_para_fora_nao_entra(self):
         f = Path(self.t.name) / "privado"; f.mkdir(); (f / "diario.txt").write_text("PRIVADO"); (f / "auth.json").write_text("PRIVADO")

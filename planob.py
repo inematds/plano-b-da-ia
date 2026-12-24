@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSAO = "1.1.2"
+VERSAO = "1.2.2"
 PADRAO_CLAUDE = 30   # dias; code.claude.com/docs/en/claude-directory (conferido em 23/12/2026)
 # nomes que guardam login ou chave: nunca entram na cópia
 SEGREDO = re.compile(r"(^\.env($|\.)|^\.?credentials|^auth\.json|^auth\.lock|\.pem$|\.key$|^id_(rsa|ed25519)|"
@@ -33,59 +33,6 @@ CHAVE = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pa
                    r"xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+|"
                    r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|$))", re.S)
 ATRIB = re.compile(r"(?i)\b([A-Z0-9_]*(?:api[_-]?key|secret|password|senha|token|authorization|bearer)[A-Z0-9_-]*[\"']?\s*[=:]\s*[\"']?(?:bearer\s+)?)([^\s\"',;}]{6,})")
-
-
-def mascara_json(v, nome=""):
-    """Ajustes em JSON: tudo que está em env/headers e todo campo com nome de segredo vira [OCULTO]."""
-    if isinstance(v, dict):
-        fechado = nome.lower() in ("env", "headers")
-        return {k: "[OCULTO]" if isinstance(x, str) and (fechado or NOME_SEGREDO.search(k)) else mascara_json(x, k)
-                for k, x in v.items()}
-    if isinstance(v, list):
-        return [mascara_json(x, nome) for x in v]
-    return mascara(v) if isinstance(v, str) else v
-
-
-NOME_SEGREDO = re.compile(r"(?i)(key|secret|passw|senha|token|auth|bearer|credential|cookie)")
-
-
-def mascara_toml(t):
-    """Ajustes em TOML, linha a linha: valor inteiro oculto quando o campo tem nome de segredo ou está em env/headers."""
-    saida, tabela_fechada, fim = [], False, None
-    for l in t.splitlines():
-        if fim:                                      # dentro de um valor oculto de várias linhas
-            if fim in l:
-                fim = None
-            continue
-        if re.match(r"\s*\[", l):
-            tabela_fechada = bool(re.search(r"(?i)(^|[.\[\"' ])(env|headers|http_headers|env_http_headers)[\"' ]*\]", l))
-            saida.append(l)
-            continue
-        m = re.match(r"(\s*)([^=#]+?)\s*=\s*(.*)$", l)
-        # tabela numa linha só ({ api_key = "…" }): um campo secreto dentro dela oculta o valor inteiro
-        if "{" in l and (NOME_SEGREDO.search(l) or re.search(r"(?i)\b(env|headers)\b", l)):
-            saida.append(f'{m[1]}{m[2]} = "[OCULTO]"' if m and "{" not in m[2] else '  "[OCULTO]",')
-        elif m and (tabela_fechada or NOME_SEGREDO.search(m[2]) or re.search(r"(?i)(^|\.)(env|headers|http_headers)$", m[2].strip("\"' "))):
-            v = m[3].strip()
-            for aspas in ('"""', "'''"):
-                if v.startswith(aspas) and aspas not in v[3:]:
-                    fim = aspas
-            if v.startswith("[") and "]" not in v:
-                fim = "]"
-            saida.append(f'{m[1]}{m[2]} = "[OCULTO]"')
-        else:
-            saida.append(mascara(l))
-    return "\n".join(saida) + "\n"
-
-
-def ajustes_sem_chave(arq):
-    t = arq.read_text(encoding="utf-8", errors="replace")
-    if arq.suffix == ".json":
-        try:
-            return json.dumps(mascara_json(json.loads(t)), ensure_ascii=False, indent=2)
-        except ValueError:
-            pass
-    return mascara_toml(t)
 
 
 def mascara(t):
@@ -100,12 +47,13 @@ def casas():
 
 
 def partes(nome, casa):
-    """(rótulo, caminho) do que vale guardar em cada ferramenta."""
+    """(rótulo, caminho) do que vale guardar. Os ajustes (settings.json, config.toml) ficam de fora de propósito:
+    costumam trazer chave de conector, e filtrar chave dentro deles nunca é garantido."""
     if nome == "claude":
         return [("sessoes", casa / "projects"), ("skills", casa / "skills"), ("agentes", casa / "agents"),
-                ("comandos", casa / "commands"), ("instrucoes", casa / "CLAUDE.md"), ("config", casa / "settings.json")]
+                ("comandos", casa / "commands"), ("instrucoes", casa / "CLAUDE.md")]
     return [("sessoes", casa / "sessions"), ("skills", casa / "skills"), ("skills-agents", Path.home() / ".agents/skills"),
-            ("prompts", casa / "prompts"), ("instrucoes", casa / "AGENTS.md"), ("config", casa / "config.toml")]
+            ("prompts", casa / "prompts"), ("instrucoes", casa / "AGENTS.md")]
 
 
 def arquivos(raiz, fora=None):
@@ -293,10 +241,7 @@ def cmd_guardar(a):
         alvo = tmp / rel
         try:
             alvo.parent.mkdir(parents=True, exist_ok=True)
-            if rot == "config":   # ajustes costumam trazer chave de conector: vai mascarado
-                alvo.write_text(ajustes_sem_chave(arq), encoding="utf-8")
-            else:
-                shutil.copy2(arq, alvo)
+            shutil.copy2(arq, alvo)
             # o hash é o da CÓPIA: sessão aberta continua crescendo na origem
             mapa[str(alvo.relative_to(tmp))] = sha(alvo)
         except OSError as e:
@@ -316,6 +261,7 @@ def cmd_guardar(a):
         print(f"  {len(falhas)} arquivo(s) NÃO copiados:")
         for f in falhas[:10]:
             print("   -", f)
+    print("  Ajustes (settings.json, config.toml) não vão na cópia: podem ter chaves. Anote o que mudou neles.")
     print("  Conversas podem conter senhas que você digitou. Guarde em disco seu; nunca em repositório público.")
     return 3 if falhas else 0
 

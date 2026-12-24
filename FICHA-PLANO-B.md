@@ -7,6 +7,7 @@ Preencha hoje, com a conta funcionando. Guarde uma cópia fora da sua IA.
 |---|---|---|---|
 | Conversas do Claude Code / Codex | | | |
 | Skills e instruções | | | |
+| O que mudei nos ajustes (não vai na cópia) | | | |
 | Chats do site (só na nuvem) | | | |
 | Projetos na nuvem | | | |
 | Arquivos dos projetos (código, documentos) | | | |
