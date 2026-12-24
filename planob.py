@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSAO = "1.1.0"
+VERSAO = "1.1.1"
 PADRAO_CLAUDE = 30   # dias; code.claude.com/docs/en/claude-directory (conferido em 23/12/2026)
 # nomes que guardam login ou chave: nunca entram na cópia
 SEGREDO = re.compile(r"(^\.env($|\.)|^\.?credentials|^auth\.json|^auth\.lock|\.pem$|\.key$|^id_(rsa|ed25519)|"
@@ -39,11 +39,40 @@ def mascara_json(v, nome=""):
     """Ajustes em JSON: tudo que está em env/headers e todo campo com nome de segredo vira [OCULTO]."""
     if isinstance(v, dict):
         fechado = nome.lower() in ("env", "headers")
-        return {k: "[OCULTO]" if isinstance(x, str) and (fechado or ATRIB.search(f"{k}=xxxxxxxx")) else mascara_json(x, k)
+        return {k: "[OCULTO]" if isinstance(x, str) and (fechado or NOME_SEGREDO.search(k)) else mascara_json(x, k)
                 for k, x in v.items()}
     if isinstance(v, list):
         return [mascara_json(x, nome) for x in v]
     return mascara(v) if isinstance(v, str) else v
+
+
+NOME_SEGREDO = re.compile(r"(?i)(key|secret|passw|senha|token|auth|bearer|credential|cookie)")
+
+
+def mascara_toml(t):
+    """Ajustes em TOML, linha a linha: valor inteiro oculto quando o campo tem nome de segredo ou está em env/headers."""
+    saida, tabela_fechada, fim = [], False, None
+    for l in t.splitlines():
+        if fim:                                      # dentro de um valor oculto de várias linhas
+            if fim in l:
+                fim = None
+            continue
+        if re.match(r"\s*\[", l):
+            tabela_fechada = bool(re.search(r"(?i)(^|[.\[\"' ])(env|headers|http_headers|env_http_headers)[\"' ]*\]", l))
+            saida.append(l)
+            continue
+        m = re.match(r"(\s*)([^=#]+?)\s*=\s*(.*)$", l)
+        if m and (tabela_fechada or NOME_SEGREDO.search(m[2]) or re.search(r"(?i)(^|\.)(env|headers|http_headers)$", m[2].strip("\"' "))):
+            v = m[3].strip()
+            for aspas in ('"""', "'''"):
+                if v.startswith(aspas) and aspas not in v[3:]:
+                    fim = aspas
+            if v.startswith("[") and "]" not in v:
+                fim = "]"
+            saida.append(f'{m[1]}{m[2]} = "[OCULTO]"')
+        else:
+            saida.append(mascara(l))
+    return "\n".join(saida) + "\n"
 
 
 def ajustes_sem_chave(arq):
@@ -53,7 +82,7 @@ def ajustes_sem_chave(arq):
             return json.dumps(mascara_json(json.loads(t)), ensure_ascii=False, indent=2)
         except ValueError:
             pass
-    return mascara(t)
+    return mascara_toml(t)
 
 
 def mascara(t):
@@ -78,7 +107,8 @@ def partes(nome, casa):
 
 def arquivos(raiz, fora=None):
     """Arquivos sob a raiz. Atalho (symlink) para fora só entra se for uma skill inteira (pasta com SKILL.md logo
-    abaixo da raiz); qualquer outro atalho para fora é pulado e anotado em `fora`."""
+    abaixo da raiz); qualquer outro atalho para fora é pulado e anotado em `fora`. A raiz em si pode ser atalho
+    (é comum em quem usa duas contas ou dotfiles): `guardar` mostra para onde ela aponta antes de copiar."""
     raiz = Path(raiz)
     fora = [] if fora is None else fora
     if raiz.is_file():
@@ -218,11 +248,13 @@ def cmd_guardar(a):
         print(f"erro: {final} já existe")
         return 2
     corte = dt.datetime.now().timestamp() - a.dias * 86400 if a.dias else 0
-    lista, pulados, antigas, falhas, atalhos = [], 0, 0, [], []
+    lista, pulados, antigas, falhas, atalhos, raizes = [], 0, 0, [], [], []
     for nome, casa in casas().items():
         for rot, p in partes(nome, casa):
             if not p.exists():
                 continue
+            if p.is_symlink():
+                raizes.append(f"{p} -> {os.path.realpath(p)}")
             for arq, rel in arquivos(p, atalhos):
                 try:
                     st = arq.stat()
@@ -239,6 +271,12 @@ def cmd_guardar(a):
     destino.mkdir(parents=True, exist_ok=True)
     livre = shutil.disk_usage(destino).free
     print(f"A copiar: {len(lista)} arquivos, {mb(precisa)} · livre no destino: {mb(livre)}")
+    if raizes:
+        print("  Estes itens principais são atalhos e SERÃO copiados do destino. Confira se é isso mesmo:")
+        for x in raizes:
+            print("   -", x)
+    if atalhos:
+        print(f"  {len(atalhos)} atalho(s) para fora NÃO seguidos (copie à mão se precisar): " + ", ".join(atalhos[:5]))
     if precisa * 1.05 > livre:
         print("erro: não cabe. Use outro disco ou só as conversas recentes, por exemplo: --dias 30")
         return 2
@@ -269,8 +307,6 @@ def cmd_guardar(a):
     os.chmod(tmp, 0o700)
     tmp.rename(final)
     print(f"Guardado: {final}\n  {len(mapa)} arquivos · {pulados} arquivo(s) de login ou chave deixados de fora")
-    if atalhos:
-        print(f"  {len(atalhos)} atalho(s) para fora da pasta NÃO seguidos: " + ", ".join(atalhos[:5]))
     if antigas:
         print(f"  {antigas} conversa(s) com mais de {a.dias} dias ficaram de fora (você pediu --dias)")
     if falhas:

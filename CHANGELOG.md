@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.1.1 (23/12/2026)
+- TOML com valor oculto por campo (curto, com espaço ou em várias linhas); pasta ou arquivo principal que é atalho é seguido, com o destino mostrado antes da cópia.
+
 ## 1.1.0 (23/12/2026)
 - `passar --copia`, projetos no aviso do raio-x, chaves ocultas em JSON, atalhos para fora pulados, falha de cópia reprova a conferência.
 

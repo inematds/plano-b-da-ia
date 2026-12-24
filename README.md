@@ -51,7 +51,7 @@ python3 -m unittest discover -s testes -p 'teste_*.py'
 
 **Onde ele procura:** `~/.claude` (ou `CLAUDE_CONFIG_DIR`), `~/.codex` (ou `CODEX_HOME`) e `~/.agents/skills`.
 
-**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com os campos de chave ocultos: no JSON, tudo que está em `env` e `headers`; no TOML, os campos com nome de chave, senha ou token. Atalhos para fora das pastas não são seguidos, menos quando a skill inteira é um atalho. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
+**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com os campos de chave ocultos: no JSON, tudo que está em `env` e `headers`; no TOML, também os campos com nome de chave, senha ou token. Se uma pasta principal (como `~/.claude/skills`) for um atalho, o programa mostra para onde ela aponta e copia de lá. Dentro delas, atalho para fora só é seguido quando é uma skill inteira; os outros são pulados e listados. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
 
 **O que ele não alcança:** chats do site e projetos que ficam só na nuvem (peça a exportação na sua conta) e os arquivos dos seus projetos (use git ou o seu backup).
 
@@ -80,7 +80,7 @@ Os comandos 1 a 5 não usam IA. O passo 6 gasta a cota do plano da segunda IA.
 
 Em 23/12/2026, num exemplo fictício de loja: o Claude Code fez metade de um programa de caixa e parou; o kit escreveu a passagem; o Codex, de outra empresa, terminou. A conferência escrita antes passou em 6 de 6, com o arquivo de teste intacto. Foi uma rodada, com tarefa pequena; naquela máquina o Codex também leu as instruções gerais do dono. Arquivos em [`exemplo/`](exemplo/).
 
-Leitura: sorteamos 120 conversas do Claude Code e 120 do Codex, de 2 KB a 3 MB, numa máquina de uso diário, e passamos pela função `conversa`. 231 tinham falas legíveis; as outras 9 eram só de subagentes. As conversas são privadas e não estão aqui. Testes automáticos: 23 de 23.
+Leitura: sorteamos 120 conversas do Claude Code e 120 do Codex, de 2 KB a 3 MB, numa máquina de uso diário, e passamos pela função `conversa`. 231 tinham falas legíveis; as outras 9 eram só de subagentes. As conversas são privadas e não estão aqui. Testes automáticos: 25 de 25.
 
 ## Se a sua conta já foi bloqueada
 

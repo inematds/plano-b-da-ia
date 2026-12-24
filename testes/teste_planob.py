@@ -85,6 +85,39 @@ class Testes(Base):
         self.assertIn('"model": "x"', t); self.assertNotIn("valor-ficticio", t)
         self.assertNotIn("valor-ficticio-4", planob.mascara('{"env":{"API_KEY":"valor-ficticio-4"}}'))
 
+    def test_toml_por_campo(self):
+        (self.h / ".codex/config.toml").write_text('''model = "x"
+api_key = "abc12"
+password = "minha senha longa"
+segredo_token = """
+linha1
+"""
+lista_keys = [
+ "zzz1",
+]
+[mcp_servers.a]
+command = "npx"
+env = { QUALQUER = "yyy2" }
+[mcp_servers.a.env]
+OUTRA = "www3"
+[projects."/loja"]
+trust_level = "trusted"
+''')
+        t = (self.copia() / "codex/config/config.toml").read_text()
+        for x in ("abc12", "minha senha", "linha1", "zzz1", "yyy2", "www3"):
+            self.assertNotIn(x, t)
+        for x in ('model = "x"', 'command = "npx"', 'trust_level = "trusted"'):
+            self.assertIn(x, t)
+
+    def test_raiz_que_e_atalho_e_seguida_com_aviso(self):
+        f = Path(self.t.name) / "outra-conta"; f.mkdir(); (f / "x.json").write_text('{"env": {"A": "valor-ficticio"}}')
+        k = f / "orca"; k.mkdir(); (k / "SKILL.md").write_text("oi")
+        (self.h / ".claude/settings.json").symlink_to(f / "x.json"); (self.h / ".codex/skills").symlink_to(f)
+        r, o = self.roda("guardar", Path(self.t.name) / "d", "--simular")
+        self.assertIn("SERÃO copiados do destino", o); self.assertIn("outra-conta", o)
+        c = self.copia(); self.assertTrue((c / "codex/skills/orca/SKILL.md").is_file())
+        self.assertNotIn("valor-ficticio", (c / "claude/config/settings.json").read_text())
+
     def test_atalho_para_fora_nao_entra(self):
         f = Path(self.t.name) / "privado"; f.mkdir(); (f / "diario.txt").write_text("PRIVADO"); (f / "auth.json").write_text("PRIVADO")
         k = self.h / ".claude/skills/orcamento"
