@@ -9,6 +9,7 @@ Preencha hoje, com a conta funcionando. Guarde uma cópia fora da sua IA.
 | Skills e instruções | | | |
 | Chats do site (só na nuvem) | | | |
 | Projetos na nuvem | | | |
+| Arquivos dos projetos (código, documentos) | | | |
 
 ## Nível 2 · Programa: com qual outro eu trabalho?
 - Hoje uso:
@@ -28,6 +29,6 @@ Preencha hoje, com a conta funcionando. Guarde uma cópia fora da sua IA.
 1. Não crie outra conta para contornar.
 2. Entre na conta bloqueada, recorra e exporte os dados que a tela permitir.
 3. Avise quem depende das tarefas do nível 4.
-4. Abra a cópia, rode `planob.py passar` no projeto mais urgente e continue na segunda IA.
+4. Rode `python3 planob.py passar <projeto> --copia <cópia>` no projeto mais urgente, leia o texto e continue na segunda IA.
 
 **Ensaio feito em (data):** ____ · **O que faltou:** ____

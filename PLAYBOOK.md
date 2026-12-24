@@ -19,6 +19,7 @@ flowchart LR
 - Python 3.9 ou mais novo e git. Testado em Linux, Python 3.12, em 23/12/2026.
 - Claude Code ou Codex já usados nesta máquina. Para o passo 7, uma segunda IA com login feito.
 - Custo do kit: zero. O passo 7 gasta a cota do plano da segunda IA.
+- O que está entre `<` e `>` você troca pelo seu caminho. Exemplo: `<SEU_DISCO>` vira `/media/backup`, `<CÓPIA>` vira `/media/backup/planob-2026-12-23_212015`.
 - Um disco com espaço. Quem usa IA o dia todo pode ter muitos GB de conversas; o passo 3 mostra o tamanho antes.
 
 ## 3. A árvore final
@@ -63,7 +64,7 @@ Conferência: `Guardado: <SEU_DISCO>/planob-…`. Se não couber, ele para antes
 ```bash
 python3 planob.py conferir <CÓPIA>
 ```
-Conferência: `N de N arquivos íntegros`.
+Conferência: `N de N arquivos íntegros`. Se algum arquivo não foi copiado, ele aparece na lista e o comando sai com erro.
 
 ### Passo 5 · Ensaiar o bloqueio — ⚙️ programa
 ```bash
@@ -74,8 +75,10 @@ Conferência: cinco linhas `[ok]`. Cada `[FALTA]` é uma tarefa para a sua ficha
 ### Passo 6 · Escrever a passagem — ⚙️ programa
 ```bash
 python3 planob.py passar <SEU_PROJETO>
+# se a conversa já sumiu do app, use a cópia:
+python3 planob.py passar <SEU_PROJETO> --copia <CÓPIA>
 ```
-Conferência: existe `<SEU_PROJETO>/PASSAGEM.md`. Leia antes de usar.
+Conferência: existe `<SEU_PROJETO>/PASSAGEM.md`. Leia antes de usar: a segunda IA vai receber esse texto.
 
 ### Passo 7 · Continuar em outra IA — 🤖 Codex, ou outra
 Abra a mesma pasta na segunda IA e cole:
@@ -113,7 +116,7 @@ Veja se rodou com `tail <SEU_DISCO>/planob.log`. Para parar, apague a linha. O k
 |---|---|
 | `não cabe` | outro disco ou um `--dias` menor |
 | `não achei conversa com fala feita nesta pasta` | rode apontando para a pasta em que a IA foi aberta |
-| conversas do Codex `sem fala` | o Codex mudou o formato dos registros em 2026; a versão 1.0.0 lê os dois. Se voltar a acontecer, abra uma issue |
+| conversas do Codex `sem fala` | o Codex mudou o formato dos registros em 2026; a versão atual lê os dois. Se voltar a acontecer, abra uma issue |
 | `mudou` no conferir | alguém editou a cópia: faça outra |
 
 ## 7. Próximos passos

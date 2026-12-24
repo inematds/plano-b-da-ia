@@ -48,7 +48,7 @@ class Testes(Base):
         velho = time.time() - 25 * 86400; os.utime(self.s, (velho, velho))
         r = planob.raiox()["ferramentas"]["claude"]
         self.assertEqual(r["partes"]["sessoes"]["arquivos"], 1)
-        self.assertEqual(r["retencao"], {"dias": 30, "origem": "padrão do Claude Code", "somem_em_7_dias": 1})
+        self.assertEqual(r["retencao"], {"dias": 30, "origem": "padrão do Claude Code", "somem_em_7_dias": 1, "projetos": ["loja"]})
 
     def test_raiox_respeita_ajuste_e_ignora_zero(self):
         s = self.h / ".claude/settings.json"
@@ -77,6 +77,31 @@ class Testes(Base):
         (self.h / ".codex/config.toml").write_text(f'model = "x"\nMINHA_API_KEY = "{FALSA}"\nBOT_TOKEN = "abcdefgh1234"')
         t = (self.copia() / "codex/config/config.toml").read_text()
         self.assertIn('model = "x"', t); self.assertNotIn(FALSA, t); self.assertNotIn("abcdefgh1234", t)
+
+    def test_chave_dentro_de_json(self):
+        (self.h / ".claude/settings.json").write_text(json.dumps({"model": "x", "env": {"QUALQUER": "valor-ficticio-1"},
+            "mcp": {"h": {"headers": {"X-Id": "valor-ficticio-2"}, "apiKey": "valor-ficticio-3"}}}))
+        t = (self.copia() / "claude/config/settings.json").read_text()
+        self.assertIn('"model": "x"', t); self.assertNotIn("valor-ficticio", t)
+        self.assertNotIn("valor-ficticio-4", planob.mascara('{"env":{"API_KEY":"valor-ficticio-4"}}'))
+
+    def test_atalho_para_fora_nao_entra(self):
+        f = Path(self.t.name) / "privado"; f.mkdir(); (f / "diario.txt").write_text("PRIVADO"); (f / "auth.json").write_text("PRIVADO")
+        k = self.h / ".claude/skills/orcamento"
+        (k / "nota.md").symlink_to(f / "diario.txt"); (k / "pasta").symlink_to(f); (self.h / ".claude/skills/solta").symlink_to(f)
+        c = self.copia(); self.assertFalse([p for p in c.rglob("*") if p.is_file() and "PRIVADO" in p.read_text()])
+
+    def test_falha_de_copia_reprova_a_conferencia(self):
+        c = self.copia(); m = json.loads((c / "MANIFESTO.json").read_text()); m["falhas"] = ["/x: sem permissão"]
+        (c / "MANIFESTO.json").write_text(json.dumps(m))
+        r, o = self.roda("conferir", c); self.assertEqual(r, 1); self.assertIn("não foi copiado", o)
+        self.assertEqual(self.roda("ensaio", c)[0], 1)
+
+    def test_passar_pela_copia_quando_a_original_sumiu(self):
+        c = self.copia(); self.s.unlink()
+        self.assertEqual(self.roda("passar", self.proj)[0], 1)
+        self.assertEqual(self.roda("passar", self.proj, "--copia", c)[0], 0)
+        self.assertIn("falta o desconto", (self.proj / "PASSAGEM.md").read_text())
 
     def test_sem_espaco_nao_copia(self):
         d = Path(self.t.name) / "cheio"

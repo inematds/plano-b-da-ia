@@ -5,7 +5,7 @@
   planob.py guardar <destino>           copia sessões, skills e instruções (sem senhas de login) com conferência
   planob.py conferir <cópia>            confere se cada arquivo da cópia está íntegro
   planob.py ler <cópia|arquivo.jsonl> <saída>   transforma as conversas em texto que abre sem o app
-  planob.py passar <pasta-do-projeto>   escreve PASSAGEM.md para outra IA continuar o trabalho
+  planob.py passar <pasta-do-projeto> [--copia <cópia>]   escreve PASSAGEM.md para outra IA continuar o trabalho
   planob.py ensaio <cópia>              simula o bloqueio: abre a cópia sozinha e diz o que voltou
 
 Só usa Python 3.9+. Não acessa a internet, não chama IA e não apaga nada seu.
@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.0"
 PADRAO_CLAUDE = 30   # dias; code.claude.com/docs/en/claude-directory (conferido em 23/12/2026)
 # nomes que guardam login ou chave: nunca entram na cópia
 SEGREDO = re.compile(r"(^\.env($|\.)|^\.?credentials|^auth\.json|^auth\.lock|\.pem$|\.key$|^id_(rsa|ed25519)|"
@@ -32,7 +32,28 @@ IGNORA_DIR = {".git", "node_modules", "__pycache__", ".venv", "venv"}
 CHAVE = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[A-Za-z0-9_-]{30,}|"
                    r"xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+|"
                    r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|$))", re.S)
-ATRIB = re.compile(r"(?i)\b([A-Z0-9_]*(?:api[_-]?key|secret|password|senha|token)[A-Z0-9_]*\s*[=:]\s*[\"']?)([^\s\"',;]{8,})")
+ATRIB = re.compile(r"(?i)\b([A-Z0-9_]*(?:api[_-]?key|secret|password|senha|token|authorization|bearer)[A-Z0-9_-]*[\"']?\s*[=:]\s*[\"']?(?:bearer\s+)?)([^\s\"',;}]{6,})")
+
+
+def mascara_json(v, nome=""):
+    """Ajustes em JSON: tudo que está em env/headers e todo campo com nome de segredo vira [OCULTO]."""
+    if isinstance(v, dict):
+        fechado = nome.lower() in ("env", "headers")
+        return {k: "[OCULTO]" if isinstance(x, str) and (fechado or ATRIB.search(f"{k}=xxxxxxxx")) else mascara_json(x, k)
+                for k, x in v.items()}
+    if isinstance(v, list):
+        return [mascara_json(x, nome) for x in v]
+    return mascara(v) if isinstance(v, str) else v
+
+
+def ajustes_sem_chave(arq):
+    t = arq.read_text(encoding="utf-8", errors="replace")
+    if arq.suffix == ".json":
+        try:
+            return json.dumps(mascara_json(json.loads(t)), ensure_ascii=False, indent=2)
+        except ValueError:
+            pass
+    return mascara(t)
 
 
 def mascara(t):
@@ -55,24 +76,45 @@ def partes(nome, casa):
             ("prompts", casa / "prompts"), ("instrucoes", casa / "AGENTS.md"), ("config", casa / "config.toml")]
 
 
-def arquivos(raiz):
-    """Arquivos sob a raiz. Segue skill que é atalho (symlink), sem entrar em laço nem ler segredo."""
+def arquivos(raiz, fora=None):
+    """Arquivos sob a raiz. Atalho (symlink) para fora só entra se for uma skill inteira (pasta com SKILL.md logo
+    abaixo da raiz); qualquer outro atalho para fora é pulado e anotado em `fora`."""
     raiz = Path(raiz)
+    fora = [] if fora is None else fora
     if raiz.is_file():
         yield raiz, Path(raiz.name)
         return
-    vistos = set()
+    vistos, casas_ok = set(), [os.path.realpath(raiz)]
     for d, subs, nomes in os.walk(raiz, followlinks=True):
         real = os.path.realpath(d)
         if real in vistos:
             subs[:] = []
             continue
         vistos.add(real)
-        subs[:] = sorted(s for s in subs if s not in IGNORA_DIR)
+        segue = []
+        for x in sorted(subs):
+            p = Path(d) / x
+            if x in IGNORA_DIR:
+                continue
+            if p.is_symlink() and not any(dentro(p, c) for c in casas_ok):
+                if Path(d) == raiz and (p / "SKILL.md").is_file():
+                    casas_ok.append(os.path.realpath(p))
+                else:
+                    fora.append(str(p))
+                    continue
+            segue.append(x)
+        subs[:] = segue
         for n in sorted(nomes):
             p = Path(d) / n
-            if p.is_file():
+            if p.is_symlink() and not any(dentro(p, c) for c in casas_ok):
+                fora.append(str(p))
+            elif p.is_file():
                 yield p, p.relative_to(raiz)
+
+
+def secreto(arq, rel):
+    """Nome de login/chave, no nome visível ou no arquivo para onde o atalho aponta."""
+    return bool(SEGREDO.search(rel.name) or SEGREDO.search(os.path.basename(os.path.realpath(arq))))
 
 
 def retencao(casa):
@@ -101,7 +143,7 @@ def raiox(agora=None):
         for rot, p in partes(nome, casa):
             if not p.exists():
                 continue
-            itens = [(a, a.stat()) for a, rel in arquivos(p) if not SEGREDO.search(rel.name)]
+            itens = [(a, a.stat()) for a, rel in arquivos(p) if not secreto(a, rel)]
             if rot == "sessoes":
                 itens = [(a, s) for a, s in itens if a.suffix == ".jsonl"]
             f["partes"][rot] = {"arquivos": len(itens), "bytes": sum(s.st_size for _, s in itens)}
@@ -111,7 +153,9 @@ def raiox(agora=None):
                 if nome == "claude":
                     dias, origem = retencao(casa)
                     f["retencao"] = {"dias": dias, "origem": origem,
-                                     "somem_em_7_dias": sum(1 for i in idades if i >= dias - 7)}
+                                     "somem_em_7_dias": sum(1 for i in idades if i >= dias - 7),
+                                     "projetos": sorted({Path(espia_cwd(a) or "pasta desconhecida").name
+                                                         for (a, _), i in zip(itens, idades) if i >= dias - 7})}
         r["ferramentas"][nome] = f
     for prog in ("claude", "codex", "opencode", "gemini", "ollama"):
         r["programas"][prog] = bool(shutil.which(prog))
@@ -137,7 +181,8 @@ def cmd_raiox(a):
             t = f["retencao"]
             print(f"  o app apaga conversas com mais de {t['dias']} dias ({t['origem']})")
             if t["somem_em_7_dias"]:
-                print(f"  ATENÇÃO: {t['somem_em_7_dias']} conversa(s) podem sumir em até 7 dias")
+                print(f"  ATENÇÃO: {t['somem_em_7_dias']} conversa(s) podem sumir em até 7 dias, destes projetos:")
+                print("    " + ", ".join(t["projetos"][:15]) + (" …" if len(t["projetos"]) > 15 else ""))
     outros = [p for p, tem in r["programas"].items() if tem]
     print("\nIAs instaladas aqui: " + (", ".join(outros) or "nenhuma"))
     print("Plano B de programa: " + ("sim, há mais de um" if len(outros) > 1 else "NÃO, você depende de um só"))
@@ -173,18 +218,18 @@ def cmd_guardar(a):
         print(f"erro: {final} já existe")
         return 2
     corte = dt.datetime.now().timestamp() - a.dias * 86400 if a.dias else 0
-    lista, pulados, antigas, falhas = [], 0, 0, []
+    lista, pulados, antigas, falhas, atalhos = [], 0, 0, [], []
     for nome, casa in casas().items():
         for rot, p in partes(nome, casa):
             if not p.exists():
                 continue
-            for arq, rel in arquivos(p):
+            for arq, rel in arquivos(p, atalhos):
                 try:
                     st = arq.stat()
                 except OSError as e:
                     falhas.append(f"{arq}: {e.strerror}")
                     continue
-                if SEGREDO.search(rel.name):
+                if secreto(arq, rel):
                     pulados += 1
                 elif rot == "sessoes" and st.st_mtime < corte:
                     antigas += 1
@@ -208,7 +253,7 @@ def cmd_guardar(a):
         try:
             alvo.parent.mkdir(parents=True, exist_ok=True)
             if rot == "config":   # ajustes costumam trazer chave de conector: vai mascarado
-                alvo.write_text(mascara(arq.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+                alvo.write_text(ajustes_sem_chave(arq), encoding="utf-8")
             else:
                 shutil.copy2(arq, alvo)
             # o hash é o da CÓPIA: sessão aberta continua crescendo na origem
@@ -224,6 +269,8 @@ def cmd_guardar(a):
     os.chmod(tmp, 0o700)
     tmp.rename(final)
     print(f"Guardado: {final}\n  {len(mapa)} arquivos · {pulados} arquivo(s) de login ou chave deixados de fora")
+    if atalhos:
+        print(f"  {len(atalhos)} atalho(s) para fora da pasta NÃO seguidos: " + ", ".join(atalhos[:5]))
     if antigas:
         print(f"  {antigas} conversa(s) com mais de {a.dias} dias ficaram de fora (você pediu --dias)")
     if falhas:
@@ -254,7 +301,8 @@ def confere(copia):
             ruins.append((rel, "sumiu"))
         elif sha(p) != h:
             ruins.append((rel, "mudou"))
-    return len(m["arquivos"]), ruins
+    ruins += [(f, "não foi copiado") for f in m.get("falhas", [])]
+    return len(m["arquivos"]) + len(m.get("falhas", [])), ruins
 
 
 def cmd_conferir(a):
@@ -384,10 +432,10 @@ def espia_cwd(arq):
     return ""
 
 
-def ultima_do_projeto(pasta):
+def ultima_do_projeto(pasta, copia=None):
     pasta = os.path.realpath(pasta)
     c = casas()
-    cand = [p for raiz in (c["claude"] / "projects", c["codex"] / "sessions") if raiz.is_dir() for p in raiz.rglob("*.jsonl")]
+    cand = sessoes_da(copia) if copia else [p for raiz in (c["claude"] / "projects", c["codex"] / "sessions") if raiz.is_dir() for p in raiz.rglob("*.jsonl")]
     for p in sorted(cand, key=lambda x: x.stat().st_mtime, reverse=True):
         if os.path.realpath(espia_cwd(p) or "/") != pasta:
             continue
@@ -414,9 +462,9 @@ def cmd_passar(a):
     if alvo.exists() and not a.forcar:
         print(f"erro: {alvo} já existe (use --forcar para trocar)")
         return 2
-    arq, c = ultima_do_projeto(pasta)
+    arq, c = ultima_do_projeto(pasta, a.copia)
     if c is None:
-        print("erro: não achei conversa com fala feita nesta pasta")
+        print("erro: não achei conversa com fala feita nesta pasta" + ("" if a.copia else " (tente --copia <cópia>)"))
         return 1
     corta = lambda t, n: mascara(t) if len(t) <= n else mascara(t)[:n] + " […]"
     pedidos = [t for q, t in c["falas"] if q == "Você"]
@@ -480,7 +528,8 @@ def main(argv=None):
     x.add_argument("--simular", action="store_true", help="mostra o tamanho e não copia"); x.set_defaults(f=cmd_guardar)
     x = s.add_parser("conferir"); x.add_argument("copia"); x.set_defaults(f=cmd_conferir)
     x = s.add_parser("ler"); x.add_argument("origem"); x.add_argument("saida"); x.set_defaults(f=cmd_ler)
-    x = s.add_parser("passar"); x.add_argument("projeto"); x.add_argument("--forcar", action="store_true"); x.set_defaults(f=cmd_passar)
+    x = s.add_parser("passar"); x.add_argument("projeto")
+    x.add_argument("--copia", help="procura a conversa numa cópia do planob, e não nas pastas do app"); x.add_argument("--forcar", action="store_true"); x.set_defaults(f=cmd_passar)
     x = s.add_parser("ensaio"); x.add_argument("copia"); x.set_defaults(f=cmd_ensaio)
     a = p.parse_args(argv)
     return a.f(a)

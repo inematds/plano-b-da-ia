@@ -4,3 +4,5 @@
 |---|---|---|---|
 | 23/12/2026 | `ler` dizia "sem fala" nas conversas novas do Codex: as falas passaram para `item_completed` | ler os dois formatos, com reserva pela mensagem crua; teste com o formato real | infra |
 | 23/12/2026 | cópia sem checar espaço, numa máquina com 180 GB de conversas | conta o tamanho antes, para se não couber, `--dias` e `--simular` | prompt |
+| 23/12/2026 | revisor: chave dentro de JSON (`"API_KEY":"…"`) passava pelo filtro e ia na cópia do `settings.json` | mascarar o JSON pela estrutura (env, headers, nome de chave) + teste | prompt |
+| 23/12/2026 | revisor: atalho podia levar arquivo privado de outra pasta; falha de cópia não reprovava a conferência; `passar` não lia da cópia | pular atalho para fora, contar falhas, opção `--copia` + testes | prompt |

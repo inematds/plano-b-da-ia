@@ -6,7 +6,7 @@
 
 ## O que é
 
-Em 16 de dezembro de 2026, uma pessoa da equipe do Claude Code admitiu que contas legítimas foram bloqueadas junto com as de abuso. Se isso acontecer com a sua amanhã, o que sobra do seu trabalho? O Plano B da IA é um kit gratuito para quem usa Claude Code ou Codex todo dia. Ele mostra o que está em risco no seu computador, guarda uma cópia conferida das conversas, skills e instruções, e escreve a passagem para outra IA continuar de onde a primeira parou. Precisa de Python 3.9 ou mais novo.
+Em 16 de dezembro de 2026, uma pessoa da equipe do Claude Code admitiu que contas legítimas foram bloqueadas junto com as de abuso. Se isso acontecer com a sua amanhã, o que sobra do seu trabalho? O Plano B da IA é um kit gratuito para quem usa Claude Code ou Codex todo dia. Ele mostra o que está em risco no seu computador, guarda uma cópia conferida das conversas, skills e instruções, e escreve a passagem para outra IA continuar de onde a primeira parou. Precisa de Python 3.9 ou mais novo. Os arquivos dos seus projetos (código, documentos) precisam de uma cópia à parte.
 
 ## 📖 Guia de uso
 
@@ -23,6 +23,8 @@ Depois do meu sim:
 3. Me pergunte em que disco guardar a cópia. Mostre o tamanho antes (--simular) e só copie com o meu sim.
 4. Confira a cópia, rode o ensaio e me diga o que faltou.
 5. Me ajude a preencher a FICHA-PLANO-B.md: segunda IA, onde está cada coisa e o que está só na nuvem.
+6. Me pergunte qual projeto testar, escreva a passagem e me mostre o texto para eu tirar o que for privado.
+   Depois me diga como abrir a mesma pasta na minha segunda IA e o que colar nela.
 Nunca mande a cópia para a internet nem para repositório público.
 ```
 
@@ -30,7 +32,7 @@ Nunca mande a cópia para a internet nem para repositório público.
 
 ## Instalação técnica
 
-Um arquivo só, `planob.py`, com a biblioteca padrão do Python 3.9+. Não acessa a internet, não chama IA e não apaga nada seu. Testado em Linux com Python 3.12 (23/12/2026). macOS usa as mesmas pastas, mas não foi testado; Windows não foi testado.
+Um arquivo só, `planob.py`, com a biblioteca padrão do Python 3.9+. Não acessa a internet, não chama IA e não apaga nada seu. A segunda IA, sim, recebe a passagem e o que ler na pasta: com dado de cliente, confira o contrato antes. Testado em Linux com Python 3.12 (23/12/2026). macOS usa as mesmas pastas, mas não foi testado; Windows não foi testado.
 
 ```bash
 git clone https://github.com/inematds/plano-b-da-ia
@@ -40,18 +42,18 @@ python3 -m unittest discover -s testes -p 'teste_*.py'
 
 | Comando | O que faz | Muda algo? |
 |---|---|---|
-| `python3 planob.py raio-x` | conta conversas, skills e instruções; avisa quais conversas o Claude Code vai apagar | não |
+| `python3 planob.py raio-x` | conta conversas, skills e instruções; avisa de quais projetos são as conversas que o Claude Code vai apagar | não |
 | `python3 planob.py guardar <disco>` | cópia com data e conferência; `--dias 30` leva só as conversas recentes; `--simular` só mostra o tamanho | só cria a cópia |
-| `python3 planob.py conferir <cópia>` | compara cada arquivo com a impressão digital gravada | não |
+| `python3 planob.py conferir <cópia>` | compara cada arquivo com a impressão digital gravada e acusa o que não foi copiado | não |
 | `python3 planob.py ler <cópia> <saída>` | transforma as conversas em texto que abre em qualquer editor | só cria o texto |
-| `python3 planob.py passar <projeto>` | escreve `PASSAGEM.md` a partir da última conversa daquela pasta | cria um arquivo |
+| `python3 planob.py passar <projeto>` | escreve `PASSAGEM.md` a partir da última conversa daquela pasta; com `--copia <cópia>`, usa a cópia | cria um arquivo |
 | `python3 planob.py ensaio <cópia>` | simula o bloqueio e diz o que voltou e o que falta | não |
 
 **Onde ele procura:** `~/.claude` (ou `CLAUDE_CONFIG_DIR`), `~/.codex` (ou `CODEX_HOME`) e `~/.agents/skills`.
 
-**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com as chaves mascaradas. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
+**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com os campos de chave ocultos: no JSON, tudo que está em `env` e `headers`; no TOML, os campos com nome de chave, senha ou token. Atalhos para fora das pastas não são seguidos, menos quando a skill inteira é um atalho. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
 
-**O que ele não alcança:** chats do site e projetos que ficam só na nuvem. Para esses, peça a exportação na sua conta.
+**O que ele não alcança:** chats do site e projetos que ficam só na nuvem (peça a exportação na sua conta) e os arquivos dos seus projetos (use git ou o seu backup).
 
 ### O prazo de 30 dias
 
@@ -78,7 +80,7 @@ Os comandos 1 a 5 não usam IA. O passo 6 gasta a cota do plano da segunda IA.
 
 Em 23/12/2026, num exemplo fictício de loja: o Claude Code fez metade de um programa de caixa e parou; o kit escreveu a passagem; o Codex, de outra empresa, terminou. A conferência escrita antes passou em 6 de 6, com o arquivo de teste intacto. Foi uma rodada, com tarefa pequena; naquela máquina o Codex também leu as instruções gerais do dono. Arquivos em [`exemplo/`](exemplo/).
 
-Numa amostra de 240 conversas reais, 231 viraram texto legível; as outras 9 eram só de subagentes. Testes automáticos: 19 de 19.
+Leitura: sorteamos 120 conversas do Claude Code e 120 do Codex, de 2 KB a 3 MB, numa máquina de uso diário, e passamos pela função `conversa`. 231 tinham falas legíveis; as outras 9 eram só de subagentes. As conversas são privadas e não estão aqui. Testes automáticos: 23 de 23.
 
 ## Se a sua conta já foi bloqueada
 
