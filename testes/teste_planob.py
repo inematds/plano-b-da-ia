@@ -70,6 +70,9 @@ class Testes(Base):
     def test_ajustes_ficam_fora(self):
         (self.h / ".claude/settings.json").write_text('{"env": {"A": "valor-ficticio"}}')
         (self.h / ".codex/config.toml").write_text('password = """abc{\nvalor-ficticio\n"""')
+        k = self.h / ".claude/skills/orcamento"; (k / "sub").mkdir()
+        for n in ("settings.json", "sub/settings.local.json", "sub/config.toml"):
+            (k / n).write_text("valor-ficticio")
         c = self.copia(); self.assertFalse([p for p in c.rglob("*") if p.is_file() and "valor-ficticio" in p.read_text()])
 
     def test_copia_so_o_dono_abre(self):

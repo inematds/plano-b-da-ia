@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.2.3 (23/12/2026)
+- Ajustes também ficam de fora quando estão dentro de uma skill ou outra pasta.
+
 ## 1.2.2 (23/12/2026)
 - Os arquivos de ajustes (`settings.json`, `config.toml`) saem da cópia. Ocultar chave dentro deles falhou em três formatos seguidos; deixar de fora é o seguro.
 

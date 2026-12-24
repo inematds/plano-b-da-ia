@@ -22,11 +22,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSAO = "1.2.2"
+VERSAO = "1.2.3"
 PADRAO_CLAUDE = 30   # dias; code.claude.com/docs/en/claude-directory (conferido em 23/12/2026)
-# nomes que guardam login ou chave: nunca entram na cópia
+# nomes que guardam login, chave ou ajustes: nunca entram na cópia, em pasta nenhuma
 SEGREDO = re.compile(r"(^\.env($|\.)|^\.?credentials|^auth\.json|^auth\.lock|\.pem$|\.key$|^id_(rsa|ed25519)|"
-                     r"oauth|^\.netrc$|^\.npmrc$|(^|[-_.])(secrets?|tokens?)\.(json|ya?ml|txt|toml)$)", re.I)
+                     r"^settings(\.local)?\.json$|^config\.toml$|oauth|^\.netrc$|^\.npmrc$|(^|[-_.])(secrets?|tokens?)\.(json|ya?ml|txt|toml)$)", re.I)
 IGNORA_DIR = {".git", "node_modules", "__pycache__", ".venv", "venv"}
 # parece chave dentro do texto: mascarada em ler/passar
 CHAVE = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[A-Za-z0-9_-]{30,}|"
