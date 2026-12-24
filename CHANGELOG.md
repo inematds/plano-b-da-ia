@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.2.5 (23/12/2026)
+- Guia: rótulo "Para que serve este kit" no resumo, e a lista do kit abre com o propósito (também nos READMEs).
+
 ## 1.2.4 (23/12/2026)
 - Guia e READMEs: lista "O que vem no kit", em PT, EN e ES. O programa não mudou.
 

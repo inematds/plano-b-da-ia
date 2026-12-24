@@ -30,6 +30,8 @@ Nunca envíes la copia a Internet ni a un repositorio público.
 
 ## Qué incluye el kit
 
+Este kit te ayuda a seguir trabajando si bloquean tu cuenta de IA. Para eso, recibes lo siguiente:
+
 **Un programa (`planob.py`) que hace 6 cosas:**
 
 | Componente | Para qué sirve | Comando |

@@ -30,6 +30,8 @@ Never send the backup over the internet or upload it to a public repository.
 
 ## What’s in the toolkit
 
+This toolkit helps you keep working if your AI account is blocked. Here’s what you get:
+
 **One program (`planob.py`) that does 6 things:**
 
 | Feature | What it does | Command |
