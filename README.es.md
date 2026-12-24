@@ -28,6 +28,26 @@ Cuando te dé el visto bueno:
 Nunca envíes la copia a Internet ni a un repositorio público.
 ```
 
+## Qué incluye el kit
+
+**Un programa (`planob.py`) que hace 6 cosas:**
+
+| Componente | Para qué sirve | Comando |
+|---|---|---|
+| Diagnóstico | Te muestra qué hay en tu computadora y cuántas conversaciones de Claude Code podrían desaparecer en los próximos 7 días | `raio-x` |
+| Copia | Guarda conversaciones, habilidades (skills) e instrucciones en tu disco | `guardar` |
+| Verificación | Comprueba que la copia esté completa | `conferir` |
+| Lector de conversaciones | Convierte las conversaciones copiadas en texto que puedes abrir sin acceder a tu cuenta | `ler` |
+| Traspaso | Escribe un resumen para que otra IA pueda continuar el trabajo | `passar` |
+| Simulacro | Simula el bloqueo de la cuenta y te muestra qué te faltaría | `ensaio` |
+
+**Y también incluye:**
+
+- **[Ficha del Plan B](FICHA-PLANO-B.es.md)**: una hoja para anotar qué usas, dónde está y quién tomaría el relevo.
+- **[Playbook](PLAYBOOK.es.md)**: el paso a paso para armar todo desde cero.
+- **[Ejemplo completo](exemplo/)**: el caso de una tienda ficticia, con el traspaso que una IA le dejó a otra.
+- **[23 pruebas](testes/)**: comprueban que el programa funcione en tu computadora.
+
 ---
 
 ## Instalación técnica

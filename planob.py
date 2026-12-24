@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSAO = "1.2.3"
+VERSAO = "1.2.4"
 PADRAO_CLAUDE = 30   # dias; code.claude.com/docs/en/claude-directory (conferido em 23/12/2026)
 # nomes que guardam login, chave ou ajustes: nunca entram na cópia, em pasta nenhuma
 SEGREDO = re.compile(r"(^\.env($|\.)|^\.?credentials|^auth\.json|^auth\.lock|\.pem$|\.key$|^id_(rsa|ed25519)|"

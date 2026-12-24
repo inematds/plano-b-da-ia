@@ -28,6 +28,26 @@ Depois do meu sim:
 Nunca mande a cópia para a internet nem para repositório público.
 ```
 
+## O que vem no kit
+
+**Um programa (`planob.py`) que faz 6 coisas:**
+
+| Peça | Para que serve | Comando |
+|---|---|---|
+| Raio-x | Mostra o que está no seu computador e quantas conversas do Claude Code podem sumir nos próximos 7 dias | `raio-x` |
+| Cópia | Guarda conversas, skills e instruções no seu disco | `guardar` |
+| Conferência | Verifica se a cópia está inteira | `conferir` |
+| Leitor de conversas | Transforma as conversas copiadas em texto que abre sem a conta | `ler` |
+| Passagem | Escreve o resumo para outra IA continuar o trabalho | `passar` |
+| Ensaio | Simula o bloqueio e mostra o que faltaria | `ensaio` |
+
+**E o que vem junto:**
+
+- **[Ficha do Plano B](FICHA-PLANO-B.md)**: uma folha para preencher com o que você usa, onde está e quem entra no lugar.
+- **[Playbook](PLAYBOOK.md)**: o passo a passo para montar tudo do zero.
+- **[Exemplo pronto](exemplo/)**: o caso da loja fictícia, com a passagem que uma IA deixou para a outra.
+- **[23 testes](testes/)**: conferem se o programa funciona no seu computador.
+
 ---
 
 ## Instalação técnica

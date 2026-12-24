@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.2.4 (23/12/2026)
+- Guia e READMEs: lista "O que vem no kit", em PT, EN e ES. O programa não mudou.
+
 ## 1.2.3 (23/12/2026)
 - Ajustes também ficam de fora quando estão dentro de uma skill ou outra pasta.
 

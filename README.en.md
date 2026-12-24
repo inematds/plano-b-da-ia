@@ -28,6 +28,26 @@ Once I say yes:
 Never send the backup over the internet or upload it to a public repository.
 ```
 
+## What’s in the toolkit
+
+**One program (`planob.py`) that does 6 things:**
+
+| Feature | What it does | Command |
+|---|---|---|
+| Scan | Shows what’s on your computer and how many Claude Code conversations may disappear within 7 days | `raio-x` |
+| Backup | Saves conversations, skills, and instructions to your disk | `guardar` |
+| Backup check | Checks whether the backup is complete | `conferir` |
+| Conversation reader | Converts backed-up conversations into text you can open without your account | `ler` |
+| Handoff | Writes a summary so another AI can pick up where you left off | `passar` |
+| Drill | Simulates an account lockout and shows what you’d be missing | `ensaio` |
+
+**Also included:**
+
+- **[Plan B Worksheet](FICHA-PLANO-B.en.md)**: a worksheet for recording what you use, where to find it, and what can take over.
+- **[Playbook](PLAYBOOK.en.md)**: step-by-step instructions for setting everything up from scratch.
+- **[Worked example](exemplo/)**: a fictional shop’s case, including the handoff one AI left for another.
+- **[23 tests](testes/)**: check that the program works on your computer.
+
 ---
 
 ## Technical setup
