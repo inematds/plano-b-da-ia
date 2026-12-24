@@ -1,0 +1,35 @@
+$ planob.py raio-x
+
+CLAUDE  ~/ensaio/casa/.claude
+  sessoes            1 arquivo(s)      0.2 MB
+  skills             1 arquivo(s)      0.0 MB
+  instrucoes         1 arquivo(s)      0.0 MB
+  conversa mais antiga: 0 dia(s)
+  o app apaga conversas com mais de 30 dias (padrão do Claude Code)
+
+CODEX  ~/ensaio/casa/.codex
+  sessoes            1 arquivo(s)      0.3 MB
+  conversa mais antiga: 0 dia(s)
+
+IAs instaladas aqui: claude, codex, opencode, gemini, ollama
+Plano B de programa: sim, há mais de um
+
+Não vejo daqui: o que está só na nuvem (chats do site, projetos na nuvem). Exporte pela sua conta.
+(saída 0)
+$ planob.py conferir ~/ensaio/disco/planob-2026-12-23_211828
+4 de 4 arquivos íntegros
+(saída 0)
+$ planob.py ler ~/ensaio/disco/planob-2026-12-23_211828 ~/ensaio/texto
+2 conversa(s) em texto em ~/ensaio/texto · 0 sem fala (só registro interno)
+(saída 0)
+$ planob.py ensaio ~/ensaio/disco/planob-2026-12-23_211828
+ENSAIO: a conta foi bloqueada agora. O que você ainda tem?
+
+  [ok]    cópia íntegra: 4 de 4 arquivos
+  [ok]    conversas que abrem sem o app: 2 (e 0 só com registro interno)
+  [ok]    skills guardadas: 1
+  [ok]    instruções guardadas: 1
+  [ok]    outra IA instalada para continuar: claude, codex, opencode, gemini, ollama
+
+  Fora deste ensaio: o que está só na nuvem e se o login da outra IA funciona. Teste os dois à mão.
+(saída 0)

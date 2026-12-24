@@ -1,0 +1,96 @@
+# Plano B da IA
+
+[![Plano B da IA: se bloquearem a sua conta, o seu trabalho continua](guia/assets/banner.jpg)](https://inematds.github.io/plano-b-da-ia/guia/)
+
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+## O que é
+
+Em 16 de dezembro de 2026, uma pessoa da equipe do Claude Code admitiu que contas legítimas foram bloqueadas junto com as de abuso. Se isso acontecer com a sua amanhã, o que sobra do seu trabalho? O Plano B da IA é um kit gratuito para quem usa Claude Code ou Codex todo dia. Ele mostra o que está em risco no seu computador, guarda uma cópia conferida das conversas, skills e instruções, e escreve a passagem para outra IA continuar de onde a primeira parou. Precisa de Python 3.9 ou mais novo.
+
+## 📖 Guia de uso
+
+Guia completo: **https://inematds.github.io/plano-b-da-ia/guia/** · Construir do zero: **[PLAYBOOK.md](PLAYBOOK.md)** · Para preencher: **[FICHA-PLANO-B.md](FICHA-PLANO-B.md)**
+
+## Peça para a sua IA fazer com você
+
+```
+Leia o repositório https://github.com/inematds/plano-b-da-ia (README e planob.py).
+Me explique em linguagem simples o que ele guarda e o que ele não alcança. Não mude nada ainda.
+Depois do meu sim:
+1. Baixe o kit numa pasta minha e rode os testes.
+2. Rode o raio-x e me diga o que está em risco, sem mostrar o conteúdo das conversas.
+3. Me pergunte em que disco guardar a cópia. Mostre o tamanho antes (--simular) e só copie com o meu sim.
+4. Confira a cópia, rode o ensaio e me diga o que faltou.
+5. Me ajude a preencher a FICHA-PLANO-B.md: segunda IA, onde está cada coisa e o que está só na nuvem.
+Nunca mande a cópia para a internet nem para repositório público.
+```
+
+---
+
+## Instalação técnica
+
+Um arquivo só, `planob.py`, com a biblioteca padrão do Python 3.9+. Não acessa a internet, não chama IA e não apaga nada seu. Testado em Linux com Python 3.12 (23/12/2026). macOS usa as mesmas pastas, mas não foi testado; Windows não foi testado.
+
+```bash
+git clone https://github.com/inematds/plano-b-da-ia
+cd plano-b-da-ia
+python3 -m unittest discover -s testes -p 'teste_*.py'
+```
+
+| Comando | O que faz | Muda algo? |
+|---|---|---|
+| `python3 planob.py raio-x` | conta conversas, skills e instruções; avisa quais conversas o Claude Code vai apagar | não |
+| `python3 planob.py guardar <disco>` | cópia com data e conferência; `--dias 30` leva só as conversas recentes; `--simular` só mostra o tamanho | só cria a cópia |
+| `python3 planob.py conferir <cópia>` | compara cada arquivo com a impressão digital gravada | não |
+| `python3 planob.py ler <cópia> <saída>` | transforma as conversas em texto que abre em qualquer editor | só cria o texto |
+| `python3 planob.py passar <projeto>` | escreve `PASSAGEM.md` a partir da última conversa daquela pasta | cria um arquivo |
+| `python3 planob.py ensaio <cópia>` | simula o bloqueio e diz o que voltou e o que falta | não |
+
+**Onde ele procura:** `~/.claude` (ou `CLAUDE_CONFIG_DIR`), `~/.codex` (ou `CODEX_HOME`) e `~/.agents/skills`.
+
+**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com as chaves mascaradas. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
+
+**O que ele não alcança:** chats do site e projetos que ficam só na nuvem. Para esses, peça a exportação na sua conta.
+
+### O prazo de 30 dias
+
+O Claude Code apaga do computador as conversas com mais de 30 dias, por padrão ([documentação](https://code.claude.com/docs/en/claude-directory)). Para guardar por um ano, ponha no `~/.claude/settings.json`:
+
+```json
+{ "cleanupPeriodDays": 365 }
+```
+
+O mínimo é 1; o valor 0 dá erro.
+
+## O processo, do início ao fim
+
+1. 🧠 **Você** roda o raio-x: `python3 planob.py raio-x`.
+2. 🧠 **Você** escolhe o disco e ⚙️ o programa copia: `python3 planob.py guardar /media/meu-disco --dias 90`.
+3. ⚙️ Conferência: `python3 planob.py conferir <cópia>`.
+4. ⚙️ Ensaio do bloqueio: `python3 planob.py ensaio <cópia>`.
+5. ⚙️ Passagem: `python3 planob.py passar ~/projetos/loja`.
+6. 🤖 **Outra IA** continua: abra a mesma pasta nela e peça "Leia PASSAGEM.md e continue o trabalho até o fim".
+
+Os comandos 1 a 5 não usam IA. O passo 6 gasta a cota do plano da segunda IA.
+
+## O que foi medido
+
+Em 23/12/2026, num exemplo fictício de loja: o Claude Code fez metade de um programa de caixa e parou; o kit escreveu a passagem; o Codex, de outra empresa, terminou. A conferência escrita antes passou em 6 de 6, com o arquivo de teste intacto. Foi uma rodada, com tarefa pequena; naquela máquina o Codex também leu as instruções gerais do dono. Arquivos em [`exemplo/`](exemplo/).
+
+Numa amostra de 240 conversas reais, 231 viraram texto legível; as outras 9 eram só de subagentes. Testes automáticos: 19 de 19.
+
+## Se a sua conta já foi bloqueada
+
+Entre nela e recorra: a Anthropic pede que você **não crie outra conta**, porque conta feita para contornar bloqueio também é bloqueada. Na mesma tela dá para exportar os dados, com possíveis restrições conforme o motivo ([página oficial](https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals)). Este kit não evita, não desfaz e não contorna bloqueio.
+
+Também não ligue a assinatura do Claude em aplicativo de terceiros: os [termos](https://code.claude.com/docs/en/legal-and-compliance) reservam esse login ao Claude Code e aos aplicativos da Anthropic. Em outros programas, use chave de API.
+
+## Combina com
+
+- [agente-claude-codex](https://github.com/inematds/agente-claude-codex): deixar instruções e skills prontas para as duas IAs.
+- [opencode-distri](https://github.com/inematds/opencode-distri): instalar um programa de agente aberto.
+- [seu-time-no-openbot](https://github.com/inematds/seu-time-no-openbot): agentes que moram no seu computador.
+- [protegendo-seus-repos](https://github.com/inematds/protegendo-seus-repos): a mesma ideia para o GitHub.
+
+Projeto educacional e gratuito do [INEMA.CLUB](https://inema.club). Licença no arquivo `LICENSE`.
