@@ -98,13 +98,23 @@ lista_keys = [
 [mcp_servers.a]
 command = "npx"
 env = { QUALQUER = "yyy2" }
-[mcp_servers.a.env]
+[mcp_servers.b.env]
 OUTRA = "www3"
 [projects."/loja"]
 trust_level = "trusted"
+[outros]
+provider = { api_key = "abc13", password = "outra senha longa" }
+lista = [
+  { nome = "a", token = "vvv4" },
+]
 ''')
+        try:
+            import tomllib
+            tomllib.loads((self.h / ".codex/config.toml").read_text())   # o exemplo é TOML válido
+        except ImportError:
+            pass
         t = (self.copia() / "codex/config/config.toml").read_text()
-        for x in ("abc12", "minha senha", "linha1", "zzz1", "yyy2", "www3"):
+        for x in ("abc12", "minha senha", "linha1", "zzz1", "yyy2", "www3", "abc13", "outra senha", "vvv4"):
             self.assertNotIn(x, t)
         for x in ('model = "x"', 'command = "npx"', 'trust_level = "trusted"'):
             self.assertIn(x, t)

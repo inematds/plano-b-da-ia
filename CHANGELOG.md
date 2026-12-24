@@ -1,5 +1,8 @@
 # Mudanças
 
+## 1.1.2 (23/12/2026)
+- TOML: campo secreto dentro de tabela numa linha só também é ocultado.
+
 ## 1.1.1 (23/12/2026)
 - TOML com valor oculto por campo (curto, com espaço ou em várias linhas); pasta ou arquivo principal que é atalho é seguido, com o destino mostrado antes da cópia.
 

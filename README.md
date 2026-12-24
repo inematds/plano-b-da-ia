@@ -51,7 +51,7 @@ python3 -m unittest discover -s testes -p 'teste_*.py'
 
 **Onde ele procura:** `~/.claude` (ou `CLAUDE_CONFIG_DIR`), `~/.codex` (ou `CODEX_HOME`) e `~/.agents/skills`.
 
-**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com os campos de chave ocultos: no JSON, tudo que está em `env` e `headers`; no TOML, também os campos com nome de chave, senha ou token. Se uma pasta principal (como `~/.claude/skills`) for um atalho, o programa mostra para onde ela aponta e copia de lá. Dentro delas, atalho para fora só é seguido quando é uma skill inteira; os outros são pulados e listados. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
+**O que fica de fora de propósito:** arquivos de login e chave (`.credentials.json`, `auth.json`, `.env`, `*.pem`…). Os ajustes (`settings.json`, `config.toml`) vão com os campos de chave ocultos: no JSON, tudo que está em `env` e `headers`; no TOML, também os campos com nome de chave, senha ou token. Se um item principal (como `~/.claude/skills` ou o `settings.json`) for um atalho, o programa mostra para onde ela aponta e copia de lá. Dentro delas, atalho para fora só é seguido quando é uma skill inteira; os outros são pulados e listados. **As conversas vão inteiras**: se você digitou uma senha nelas, ela está na cópia. Por isso a pasta só abre para o seu usuário; use disco seu, de preferência criptografado.
 
 **O que ele não alcança:** chats do site e projetos que ficam só na nuvem (peça a exportação na sua conta) e os arquivos dos seus projetos (use git ou o seu backup).
 

@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSAO = "1.1.1"
+VERSAO = "1.1.2"
 PADRAO_CLAUDE = 30   # dias; code.claude.com/docs/en/claude-directory (conferido em 23/12/2026)
 # nomes que guardam login ou chave: nunca entram na cópia
 SEGREDO = re.compile(r"(^\.env($|\.)|^\.?credentials|^auth\.json|^auth\.lock|\.pem$|\.key$|^id_(rsa|ed25519)|"
@@ -62,7 +62,10 @@ def mascara_toml(t):
             saida.append(l)
             continue
         m = re.match(r"(\s*)([^=#]+?)\s*=\s*(.*)$", l)
-        if m and (tabela_fechada or NOME_SEGREDO.search(m[2]) or re.search(r"(?i)(^|\.)(env|headers|http_headers)$", m[2].strip("\"' "))):
+        # tabela numa linha só ({ api_key = "…" }): um campo secreto dentro dela oculta o valor inteiro
+        if "{" in l and (NOME_SEGREDO.search(l) or re.search(r"(?i)\b(env|headers)\b", l)):
+            saida.append(f'{m[1]}{m[2]} = "[OCULTO]"' if m and "{" not in m[2] else '  "[OCULTO]",')
+        elif m and (tabela_fechada or NOME_SEGREDO.search(m[2]) or re.search(r"(?i)(^|\.)(env|headers|http_headers)$", m[2].strip("\"' "))):
             v = m[3].strip()
             for aspas in ('"""', "'''"):
                 if v.startswith(aspas) and aspas not in v[3:]:
