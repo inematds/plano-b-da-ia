@@ -28,6 +28,13 @@ Cuando te dé el visto bueno:
 Nunca envíes la copia a Internet ni a un repositorio público.
 ```
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos, y el programa no cobra por uso. Necesitas una computadora con Claude Code o Codex, espacio en disco y, para continuar el trabajo, una segunda IA, que usa la cuota de su propio plan. Precio del plan: consúltalo en el sitio oficial.
+
+- **🧠 IA:** Si se lo pides, tu IA instala el kit y te ayuda con la ficha. Si te bloquean, la segunda IA lee el traspaso y continúa el trabajo. Eso gasta el límite del plan de cada una.
+- **⚙️ Programa, sin IA:** El diagnóstico, la copia, la verificación, la lectura de las conversaciones, el traspaso y la prueba funcionan en tu computadora, sin llamar a ninguna IA y sin usar internet.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a seguir trabajando si bloquean tu cuenta de IA. Para eso, recibes lo siguiente:

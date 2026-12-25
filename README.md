@@ -28,6 +28,13 @@ Depois do meu sim:
 Nunca mande a cópia para a internet nem para repositório público.
 ```
 
+## Quanto custa
+
+O guia e o kit são gratuitos, e o programa não cobra por uso. Você precisa ter um computador com Claude Code ou Codex, espaço em disco e, para continuar o trabalho, uma segunda IA, que gasta a cota do plano dela. Preço do plano: confira no site oficial.
+
+- **🧠 IA:** Se você pedir, sua IA instala o kit e ajuda na ficha. No bloqueio, a segunda IA lê a passagem e continua o trabalho. Isso gasta o limite do plano de cada uma.
+- **⚙️ Programa, sem IA:** Raio-x, cópia, conferência, leitura das conversas, passagem e ensaio rodam no seu computador, sem chamar IA e sem usar a internet.
+
 ## O que vem no kit
 
 Este kit serve para o seu trabalho continuar se a sua conta de IA for bloqueada. Para isso, você recebe:

@@ -28,6 +28,13 @@ Once I say yes:
 Never send the backup over the internet or upload it to a public repository.
 ```
 
+## How much it costs
+
+The guide and the kit are free, and the program doesn't charge for use. You need a computer with Claude Code or Codex, disk space, and, to keep working, a second AI, which uses the allowance from its own plan. Plan pricing: check the official website.
+
+- **🧠 AI:** If you ask, your AI installs the kit and helps with the worksheet. If you get blocked, the second AI reads the handoff and picks up the work. This uses the allowance from each AI's plan.
+- **⚙️ Software, no AI:** The scan, backup, backup check, conversation reader, handoff, and drill all run on your computer, without calling an AI and without using the internet.
+
 ## What’s in the toolkit
 
 This toolkit helps you keep working if your AI account is blocked. Here’s what you get:
