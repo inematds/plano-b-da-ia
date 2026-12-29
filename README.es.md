@@ -12,6 +12,8 @@ El 16 de diciembre de 2026, una persona del equipo de Claude Code admitió que s
 
 Guía completa: **https://inematds.github.io/plano-b-da-ia/guia/es/** · Para construir el kit desde cero: **[PLAYBOOK.es.md](PLAYBOOK.es.md)** · Para completar: **[FICHA-PLANO-B.es.md](FICHA-PLANO-B.es.md)**
 
+🎬 Video (en portugués): https://www.youtube.com/watch?v=oVATZb45Fgc
+
 ## Pídele a tu IA que lo haga contigo
 
 ```

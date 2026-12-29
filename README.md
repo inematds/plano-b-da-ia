@@ -12,6 +12,8 @@ Em 16 de dezembro de 2026, uma pessoa da equipe do Claude Code admitiu que conta
 
 Guia completo: **https://inematds.github.io/plano-b-da-ia/guia/** · Construir do zero: **[PLAYBOOK.md](PLAYBOOK.md)** · Para preencher: **[FICHA-PLANO-B.md](FICHA-PLANO-B.md)**
 
+🎬 Vídeo: https://www.youtube.com/watch?v=oVATZb45Fgc
+
 ## Peça para a sua IA fazer com você
 
 ```

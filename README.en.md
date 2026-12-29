@@ -12,6 +12,8 @@ On December 16, 2026, a member of the Claude Code team acknowledged that legitim
 
 Full guide **https://inematds.github.io/plano-b-da-ia/guia/en/** · Build it from scratch **[PLAYBOOK.en.md](PLAYBOOK.en.md)** · Worksheet to fill out **[FICHA-PLANO-B.en.md](FICHA-PLANO-B.en.md)**
 
+🎬 Video (in Portuguese): https://www.youtube.com/watch?v=oVATZb45Fgc
+
 ## Ask your AI to walk through it with you
 
 ```
